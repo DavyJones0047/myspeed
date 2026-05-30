@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+
+<title>My Speed</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-[#07111F] text-white min-h-screen">
+
+<div class="max-w-7xl mx-auto p-6">
+
+<h1 class="text-5xl font-bold mb-8">
+MY <span class="text-cyan-400">SPEED</span>
+</h1>
+
+<div class="grid lg:grid-cols-3 gap-6">
+
+<div class="lg:col-span-2">
+
+<div class="bg-[#0B1728] rounded-2xl p-8">
+
+<h2 class="text-3xl mb-6">
+SPEED TEST
+</h2>
+
+<div class="grid grid-cols-3 gap-4">
+
+<div class="bg-[#101D31] p-6 rounded-xl text-center">
+
+<p>DOWNLOAD</p>
+
+<h1 id="download"
+class="text-4xl text-cyan-400 font-bold">
+--
+</h1>
+
+<p>Mbps</p>
+
+</div>
+
+<div class="bg-[#101D31] p-6 rounded-xl text-center">
+
+<p>UPLOAD</p>
+
+<h1 id="upload"
+class="text-4xl text-green-400 font-bold">
+--
+</h1>
+
+<p>Mbps</p>
+
+</div>
+
+<div class="bg-[#101D31] p-6 rounded-xl text-center">
+
+<p>PING</p>
+
+<h1 id="ping"
+class="text-4xl text-yellow-400 font-bold">
+--
+</h1>
+
+<p>ms</p>
+
+</div>
+
+</div>
+
+<button
+id="btn"
+onclick="runTest()"
+class="w-full mt-8 bg-cyan-500 py-4 rounded-xl font-bold">
+
+RUN SPEED TEST
+
+</button>
+
+<div class="mt-6 bg-[#101D31] p-4 rounded-xl">
+
+<h3 class="text-green-400">
+RECOMMENDATION
+</h3>
+
+<p id="rec">
+Ready for testing...
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<div>
+
+<div class="bg-[#0B1728] rounded-2xl p-6">
+
+<div class="flex justify-between mb-5">
+
+<h2 class="text-2xl">
+DATA USAGE
+</h2>
+
+<select
+id="period"
+onchange="loadUsage()"
+class="bg-[#101D31] p-2 rounded">
+
+<option value="today">Today</option>
+<option value="week">Week</option>
+<option value="month">Month</option>
+
+</select>
+
+</div>
+
+<div class="bg-[#101D31] p-4 rounded-xl mb-5">
+
+<h3>Total Usage</h3>
+
+<h1 id="total"
+class="text-4xl text-cyan-400">
+0 GB
+</h1>
+
+</div>
+
+<div id="apps"></div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+async function runTest(){
+
+const btn=document.getElementById("btn");
+
+btn.innerHTML="TESTING...";
+
+btn.disabled=true;
+
+const res=await fetch('/speedtest');
+
+const data=await res.json();
+
+document.getElementById("download").innerHTML=data.download;
+
+document.getElementById("upload").innerHTML=data.upload;
+
+document.getElementById("ping").innerHTML=data.ping;
+
+document.getElementById("rec").innerHTML=data.recommendation;
+
+btn.innerHTML="RUN SPEED TEST";
+
+btn.disabled=false;
+
+}
+
+async function loadUsage(){
+
+const period=
+document.getElementById("period").value;
+
+const res=
+await fetch('/datausage/'+period);
+
+const data=
+await res.json();
+
+document.getElementById("total").innerHTML=
+data.total+" GB";
+
+const apps=
+document.getElementById("apps");
+
+apps.innerHTML="";
+
+data.apps.forEach(app=>{
+
+apps.innerHTML+=`
+
+<div class="bg-[#101D31] p-3 rounded-xl mb-3 flex justify-between">
+
+<span>${app.name}</span>
+
+<span>${app.usage} GB</span>
+
+</div>
+
+`;
+
+});
+
+}
+
+loadUsage();
+
+</script>
+
+</body>
+</html>
